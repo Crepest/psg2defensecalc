@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<style type="text/css">
+      .def_calc {
+        font-family: arial, sans-serif;
+        border-collapse: collapse;
+      }
+
+      .def_calc td, .def_calc th {
+        border: 1px solid #dddddd;
+        text-align: left;
+        padding: 8px;
+      }
+      
+      .def_calc tr:nth-child(even) {
+        background-color: #dddddd;
+      }
+    </style>
+  </head>
+  <body>
+    <container>
+      <table class="def_calc">
+        <tr>
+          <th>Stat name</th>
+          <th class="hp">HP</th>
+          <th>DEF</th>
+          <th class="hit">Boss HIT</th>
+          <th class="def_min">Minimum DEF</th>
+          <th class="hit_avg">Average HIT</th>
+          <th class="htd">Average Hits To Death</th>
+          <th class="one_pct">Percentage of 1 DMG HIT</th>
+        </tr>
+        <tr>
+          <th>Preset 1</th>
+          <td><input id="hp" type="number" name="hp" value="63"></td>
+          <td><input id="def" type="number" value="161"></td>
+          <td><input id="hit" type="number" name="hit" value="164"></td>
+          <td id="def_min">0</td>
+          <td id="hit_avg">63</td>
+          <td id="htd">63</td>
+          <td id="one_pct">63</td>
+        </tr>
+      </table>
+      <button onclick="calculate()">Calculate</button>
+    </container>
+    <script>
+      let hp = 0;
+      let def = 0;
+      let hit = 0;
+      
+      let def_min = 0;
+      let def_delta = 0;
+      let def_avg = 0;
+      let hit_avg = 0;
+      
+      let ttd = 0;
+      let htd = 0;
+      let one_pct = 0;
+      
+      
+      function calculate() {
+        hp = parseInt(document.getElementById("hp").value);
+        def = parseInt(document.getElementById("def").value);
+        hit = parseInt(document.getElementById("hit").value);
+        
+        if (def >= 151 && def <= 155) {
+          def_min = Math.floor(27+0.3*def);
+        } else if (def == 161 || def == 162) {
+          def_min = Math.floor(29+0.3*def);
+        } else if (def >= 173) {
+          def_min = Math.floor(1.3*def-131);
+        }
+        
+        def_delta = def-def_min;
+        def_avg = def_delta/2 + def_min;
+        
+        if (def > hit) {
+          //these variables interact differently when def>hit
+          //because you cannot take negative damage
+          one_pct = (def-hit+1)/def_delta;
+          //need to calculate new hit average.
+          //one_prcntg*100% of the time, player takes 1 dmg
+          //1-(one...)*100% of the time, player takes more than 1 dmg
+          //calculate new average between min def and mob atk
+          hit_avg = one_pct+(1-one_pct)*((hit-def_min)/2);
+          htd = hp/hit_avg;
+        } else if (def <= hit) {
+          one_pct = 0;
+          hit_avg = hit - def_avg;
+          htd = hp/hit_avg;
+        }
+        
+        
+        console.log("Min. Def: "+def_min);
+        console.log("Avg. Def: "+def_avg);
+        console.log("Avg. Hit: "+hit_avg);
+        console.log("Avg. hits to death: "+htd);
+        console.log("Prcnt 1DMG: "+one_pct*100+"%");
+        
+        document.getElementById("def_min").innerText = String(def_min);
+        document.getElementById("hit_avg").innerText = String(hit_avg);
+        document.getElementById("htd").innerText = String(htd);
+        document.getElementById("one_pct").innerText = String(one_pct);
+      }
+    </script>
+  </body>
+</html>
